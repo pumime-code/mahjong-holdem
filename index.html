@@ -407,7 +407,7 @@ function askBet(o) {
   const lim = v => Math.max(o.min, Math.min(o.max, v));
   const frac = f => lim(Math.round((G.bet[1] + (pot + o.call) * f) / UNIT) * UNIT);
   const size = o.canRaise ? `<div id="size">${[...STICKS].reverse().map(v => `<button data-add="${v}">${stick(v)}＋${fmt(v)}</button>`).join('')}<button data-f="0">最小に戻す</button><button data-f="1">ポット</button><button data-f="99">全部</button></div>` : '';
-  return choose(`${size}<div class="row">${o.call ? '<button data-v="fold">フォールド</button>' : ''}<button data-v="${o.call ? 'call' : 'check'}">${o.call ? `コール ${fmt(o.call)}` : 'チェック'}</button>${o.canRaise ? '<button class="go num" id="bR"></button>' : ''}</div>`, done => {
+  return choose(`${size}<div class="row">${o.call ? '<button data-v="fold">フォールド</button>' : ''}${o.canRaise ? '<button class="go num" id="bR"></button>' : ''}<button data-v="${o.call ? 'call' : 'check'}">${o.call ? `コール ${fmt(o.call)}` : 'チェック'}</button></div>`, done => {
     if (!o.canRaise) return;
     let to; const set = v => { to = v; $('bR').textContent = v === o.max ? `オールイン ${fmt(v)}` : `${word} ${fmt(v)}`; document.querySelectorAll('#size [data-add]').forEach(b => { b.disabled = v >= o.max; }); };
     document.querySelectorAll('#size [data-add]').forEach(b => { b.onclick = () => set(lim(to + +b.dataset.add)); });
