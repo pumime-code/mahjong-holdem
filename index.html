@@ -150,11 +150,11 @@ dialog label{display:flex;gap:10px;align-items:center;min-height:44px}dialog inp
 #bSnd{padding:4px 10px;display:grid;place-items:center}#bSnd svg{width:24px;height:24px;display:block}
 @media(max-width:820px){header{position:relative}#bSnd{position:absolute;right:8px;top:2px;min-height:38px;width:42px;padding:0;background:none}}
 @media(max-height:740px){#menu:has(#p-net:not([hidden])) .coins{display:none}}
-@media(max-height:740px){.full{padding-block:12px;gap:12px}.full h2{height:52px;line-height:84px}#menu .coins>*{width:62px}#menu #hatsu{width:auto}#hatsu .t{--w:44px}#menu .panel{gap:8px;padding:14px 18px;margin-top:-12px;min-height:0}#menu .panel button,#word,#name{min-height:44px}#menu>button{min-height:40px}}
+@media(max-height:880px){.full{padding-block:12px;gap:12px}.full h2{height:52px;line-height:84px}#menu .coins>*{width:62px}#menu #hatsu{width:auto}#hatsu .t{--w:44px}#menu .panel{gap:8px;padding:14px 18px;margin-top:-12px;min-height:0}#menu .panel button,#word,#name{min-height:44px}#menu>button{min-height:40px}}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(460px,100%)}
 .tabs button{background:var(--deep);color:var(--soft);font-size:18px;min-height:54px;border-radius:12px 12px 0 0}.tabs button[aria-selected=true]{background:#fff;color:var(--tile)}
 #badge{display:inline-block;margin-left:8px;padding:0 8px;border-radius:10px;background:var(--back);color:#fff;font-size:13px}
-.panel{width:min(460px,100%);min-height:318px;margin-top:calc(-1*clamp(14px,3vh,28px));background:#fff;color:var(--tile);border-radius:0 0 14px 14px;padding:20px;display:grid;gap:12px;align-content:start}
+.panel{width:min(460px,100%);min-height:200px;margin-top:calc(-1*clamp(14px,3vh,28px));background:#fff;color:var(--tile);border-radius:0 0 14px 14px;padding:20px;display:grid;gap:12px;align-content:start}
 .panel p{margin:0}.panel h3{margin:0;font-size:17px;font-weight:900}.panel button,.full>button{color:#fff;min-height:50px;font-size:17px}.panel hr{width:100%;border:0;border-top:2px solid #e4e0f6;margin:4px 0}
 #fWord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#lname{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;font-size:17px;font-weight:900}#word,#name{font:inherit;font-weight:500;min-height:50px;padding:0 12px;border:2px solid #2f2bc4;border-radius:8px;background:#fff;color:var(--tile)}
 #lobby{display:flex;align-items:center;gap:8px;font-weight:700}#lobby::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:#b9b4d8}#lobby.on{color:#a01f57}#lobby.on::before{background:var(--back);box-shadow:0 0 0 4px #c2306f33}#lobby.off::before{background:#fff;box-shadow:inset 0 0 0 2.5px #8d88b8}
@@ -789,8 +789,8 @@ const setClock = (who, sec = TURN) => { clock(who, who !== null, sec); if (isHos
 /* ---------- 曲 ---------- */
 // ファイルの頭はだんだん大きくなる。2周目からは、頭を除いた4秒目からの1周分（len秒）を繰り返す
 const SONGS = { suzaku: ['SUZAKU', 52.965510], genbu: ['GENBU', 54.857143], seiryu: ['SEIRYU', 51.200000] }, VOL = .4;
-const bgm = { song: 'suzaku', on: true, now: null, want: null, buf: {} };
-try { const v = JSON.parse(localStorage.getItem('jan-bgm')); if (v && (v.song === '' || Object.hasOwn(SONGS, v.song))) { bgm.song = v.song; bgm.on = v.on !== false; } } catch {}
+const bgm = { song: '', on: true, now: null, want: null, buf: {} };
+try { const v = JSON.parse(localStorage.getItem('jan-bgm2')); if (v && (v.song === '' || Object.hasOwn(SONGS, v.song))) { bgm.song = v.song; bgm.on = v.on !== false; } } catch {}
 function bgmStop(sec = .5) {
   bgm.want = null; const n = bgm.now; bgm.now = null; if (n) { const t = bgm.ctx.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(n.g.gain.value, t); n.g.gain.linearRampToValueAtTime(0, t + sec); n.s.stop(t + sec + .05); }
   bgmDraw();
@@ -805,13 +805,13 @@ async function bgmPlay(song) { // ボタンを押した時に呼ぶ（ブラウ�
     g.gain.value = VOL; s.connect(g).connect(bgm.ctx.destination); s.start(); bgm.now = { song, s, g }; bgm.want = null;
   } catch (e) { console.warn(e); delete bgm.buf[song]; if (bgm.want === song) bgm.want = null; bgmDraw(); }
 }
-const bgmSave = () => { try { localStorage.setItem('jan-bgm', JSON.stringify({ song: bgm.song, on: bgm.on })); } catch {} };
+const bgmSave = () => { try { localStorage.setItem('jan-bgm2', JSON.stringify({ song: bgm.song, on: bgm.on })); } catch {} };
 const bgmGame = () => bgm.song && bgm.on ? bgmPlay(bgm.song) : bgmStop();
 function bgmDraw() {
   const live = bgm.now?.song || bgm.want;
   $('song').textContent = bgm.song ? SONGS[bgm.song][0] : 'OFF'; $('bSong').className = !bgm.song ? 'none' : live === bgm.song ? 'on' : '';
   $('bSong').setAttribute('aria-label', bgm.song ? `${SONGS[bgm.song][0]}を${live ? '止める' : '試聴する'}` : 'BGMなし');
-  const on = !!live; $('bSnd').hidden = !bgm.song; $('bSnd').setAttribute('aria-label', on ? 'BGMを止める' : 'BGMを流す');
+  const on = !!live; $('bSnd').setAttribute('aria-label', on ? 'BGMを止める' : 'BGMを流す');
   $('bSnd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/>${on ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`;
 }
 const bgmReady = () => { bgm.ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (bgm.ctx.state !== 'running' && !document.hidden) bgm.ctx.resume().catch(() => {}); };
@@ -821,7 +821,8 @@ function bgmTurn(d) { // 左右で曲を替えて試聴する。続けて押し�
 }
 $('bPrev').onclick = () => bgmTurn(-1); $('bNext').onclick = () => bgmTurn(1);
 $('bSong').onclick = () => { clearTimeout(bgm.t); if (!bgm.song) return; bgm.now || bgm.want ? bgmStop() : bgmPlay(bgm.song); }; // 曲名を押すと試聴・停止
-$('bSnd').onclick = () => { bgm.on = !(bgm.now || bgm.want); bgmSave(); bgmGame(); };
+$('bSnd').onclick = () => { bgm.on = !(bgm.now || bgm.want); if (!bgm.song) { bgm.song = Object.keys(SONGS)[0]; bgm.on = true; } // OFFで始めた人も、対局中に流せる
+  bgmSave(); bgmGame(); };
 document.addEventListener('visibilitychange', () => { if (bgm.ctx) document.hidden ? bgm.ctx.suspend() : bgm.ctx.resume(); }); // 画面を離れている間は止める
 
 for (const k of ['pointerup', 'keydown']) addEventListener(k, () => { // 操作の瞬間に音の準備をしておく（対人戦は、待機のあとで曲が始まるため）
