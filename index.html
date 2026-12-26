@@ -189,7 +189,8 @@ dialog label{display:flex;gap:10px;align-items:center;min-height:44px}dialog inp
 <h2>ポンとチー</h2>
 <p>手牌2枚とボード1枚で3枚組ができれば、1局に1度だけ鳴けます。ポンは同じ数字か同じ字牌、チーは3つの連番で、数牌（ソウズ（索子）・ピンズ（筒子）・マンズ（萬子））がまたがって構いません。</p>
 <p>鳴いた牌はボードから鳴いた人の手元に移り、鳴いた人の手牌とボードを1枚ずつ山から補充します。鳴いた3枚は必ず役に使い、残り2枚を手牌とボードから選びます。</p>
-<p>ポンをすると、その場で相手から1,000点をもらえます（相手の持ち点が0なら、もらえません）。チーにはありません。手牌から出した2枚は、ショーダウンまで伏せておきます。2人とも鳴けるときはポンが優先、同じなら親でないほうが先です。</p>
+<p>ポンをすると、その場で相手から1,000点をもらえます。チーにはありません。手牌から出した2枚は、ショーダウンまで伏せておきます。2人とも鳴けるときはポンが優先、同じなら親でないほうが先です。</p>
+<p>どちらかがオールインして賭けが終わったあとは、2人とも鳴けません。それより前に鳴いた牌はそのまま有効です。ポンの支払いで持ち点が0になったときも、オールインと同じです。</p>
 <h2>親の決め方</h2>
 <p>対局の初めにコインを投げ、表か裏かを当てれば自分が親、外せば相手が親です。対人戦では、あとから入った人が表か裏を選びます。2局目からは交互に親になります。親はプリフロップで先に、フロップからは後に行動します。</p>
 <h2>点棒</h2>
@@ -540,6 +541,7 @@ async function calls(id) {
   const opts = i => G.meld[i] ? [] : callOptions(G.hand[i], G.board, true), pon = i => opts(i)[0]?.type === 'ポン';
   const first = pon(0) !== pon(1) ? (pon(0) ? 0 : 1) : 1 - M.btn;
   for (const i of [first, 1 - first]) {
+    if (G.allin) break; // 先のポンで持ち点が0になったら、オールインと同じ扱い
     const o = opts(i); if (!o.length) continue; // 先に鳴かれて牌が消えていれば鳴けない
     let c;
     if (net) setClock(i);
@@ -599,7 +601,7 @@ async function hand(id) {
   let out = -1;
   for (const [n, name] of [[0, 'プリフロップ'], [3, 'フロップ'], [1, 'ターン'], [1, 'リバー']]) {
     log(`― ${name} ―`);
-    if (n) { G.raise = bb; for (let j = 0; j < n; j++) G.board.push(G.wall.pop()); draw(); say(name); await guard(wait(G.allin ? 1100 : 600), id); await calls(id); }
+    if (n) { G.raise = bb; for (let j = 0; j < n; j++) G.board.push(G.wall.pop()); draw(); say(name); await guard(wait(G.allin ? 1100 : 600), id); if (!G.allin) await calls(id); }
     if (!G.allin || !n) { out = await betting(n ? 1 - B : B, id); collect(); draw(); if (out >= 0) break; }
   }
   let text;
