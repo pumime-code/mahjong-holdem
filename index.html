@@ -877,22 +877,15 @@ function speak(word) {
 }
 const voiceDraw = () => { $('bVoice').textContent = voice.on ? 'ON' : 'OFF'; $('bVoice').className = voice.on ? '' : 'none'; $('bVoice').setAttribute('aria-pressed', voice.on); };
 /* ---------- 選択音 ---------- */
-let knockBuf;
-function knock(c) { // 「ドン」：木の机を軽くたたく低めの音。板の響き（低い音ほど長く残る）と、当たった瞬間の短い音を重ねる
-  if (!knockBuf) {
-    const R = c.sampleRate, n = Math.round(R * .2); knockBuf = c.createBuffer(1, n, R); const d = knockBuf.getChannelData(0); let lp = 0, top = 0;
-    for (let k = 0; k < n; k++) {
-      const t = k / R; lp += .16 * (Math.random() * 2 - 1 - lp); let v = lp * 1.8 * Math.exp(-t / .005);
-      for (const [f, a, tau] of [[122, .75, .05], [196, 1, .038], [318, .85, .026], [505, .6, .016], [830, .3, .008]]) v += a * Math.sin(2 * Math.PI * f * t) * Math.exp(-t / tau);
-      v = Math.tanh(v * 1.1); // 少しつぶして、低い音が小さいスピーカーでも分かるようにする
-      d[k] = v * Math.min(1, t / .0012) * Math.min(1, (n - k) / (R * .02)); top = Math.max(top, Math.abs(d[k]));
-    }
-    for (let k = 0; k < n; k++) d[k] /= top;
+let beepBuf;
+function beep(c) { // 「ポッ」：低めで丸く、すっと消えるBeep音
+  if (!beepBuf) {
+    const R = c.sampleRate, L = .12, n = Math.round(R * L); beepBuf = c.createBuffer(1, n, R); const d = beepBuf.getChannelData(0), S = (f, t) => Math.sin(2 * Math.PI * f * t);
+    for (let k = 0; k < n; k++) { const t = k / R; d[k] = Math.min(1, t / .004) * Math.min(1, (L - t) / .02) * Math.exp(-t / .045) * (S(587, t) + .25 * S(1174, t) + .08 * S(1761, t)); }
   }
-  const s = c.createBufferSource(), g = c.createGain(); s.buffer = knockBuf; s.playbackRate.value = .97 + Math.random() * .06; // 毎回わずかに高さを変える
-  g.gain.value = .52; s.connect(g).connect(c.destination); s.start();
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = beepBuf; g.gain.value = .4; s.connect(g).connect(c.destination); s.start();
 }
-const tick = () => { bgmReady(); const c = bgm.ctx, t = performance.now(); if (c.state === 'running') knock(c); else c.resume().then(() => { if (performance.now() - t < 400) knock(c); }).catch(() => {}); };
+const tick = () => { bgmReady(); const c = bgm.ctx, t = performance.now(); if (c.state === 'running') beep(c); else c.resume().then(() => { if (performance.now() - t < 400) beep(c); }).catch(() => {}); };
 addEventListener('click', e => { // ボタンと入力欄のどれを選んでも鳴る。かけ声の出る行動（data-say）は声を優先して鳴らさない
   const b = e.isTrusted && voice.on && e.target.closest?.('button,input'); if (!b || b.id === 'bVoice' || 'say' in b.dataset && voice.buf.Fold) return;
   tick();
